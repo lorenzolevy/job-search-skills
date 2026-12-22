@@ -26,6 +26,8 @@ Weekly reviews/
 *.eml
 *.ics
 profile.md
+accomplishments.md
+!skills/job-search/references/accomplishments.md
 search.json
 *.pem
 *.key

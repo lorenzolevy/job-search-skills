@@ -1,6 +1,8 @@
 # Private workspace
 
-Use the same folder on every run for one person. With no Python, copy `assets/tracker.xlsx` as `Job Search Tracker.xlsx`, `assets/profile-template.md` as `profile.md` and `assets/search-template.json` as `search.json`. Never overwrite a populated file. The instructions and initial assets belong in the skill. The personal copies belong only in the chosen private folder.
+Use the same folder on every run for one person. With no Python, copy `assets/tracker.xlsx` as `Job Search Tracker.xlsx`, `assets/profile-template.md` as `profile.md`, `assets/accomplishments-template.md` as `accomplishments.md` and `assets/search-template.json` as `search.json`. Never overwrite a populated file. The instructions and initial assets belong in the skill. The personal copies belong only in the chosen private folder.
+
+Use [the accomplishments bank](accomplishments.md) for work history and evidence. Recording or correcting a career story is not an application or a completed work-search event.
 
 ## Tracker
 

@@ -15,8 +15,8 @@ Keep this profile local. Fill in what matters now and leave unknowns blank.
 ## Experience
 
 - Source résumé and last review
-- Verified skills and examples
-- Accomplishments with dates, scope, individual contributions and evidence
+- Verified skills and areas of focus
+- Project examples, impact and sources live in the private accomplishments.md file.
 - Transferable skills and gaps
 - Corrections and wording preferences
 

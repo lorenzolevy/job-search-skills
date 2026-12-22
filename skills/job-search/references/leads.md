@@ -2,6 +2,8 @@
 
 ## Start with the job seeker
 
+Check the [accomplishments bank](accomplishments.md) for evidence of the candidate's actual skills when ranking roles or drafting introductions. Keep stories, source notes and identifying details local. Send only the public board token to a board provider.
+
 Use the user's profile, including preferred titles, related roles, geographic eligibility, transferable experience, seniority, salary constraints and deal breakers. A preferred skill is different from a mandatory license or a fixed number of years. Avoid converting preferences into absolute filters. Search current public listings on request and confirm the strongest matches on the employer's site. Keep names, résumé content, contact lists, salary history and private notes out of web queries.
 
 The optional Python 3.10+ helper in `scripts/leads.py` reads public [Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api) and [Greenhouse](https://developers.greenhouse.io/job-board.html) boards. For employers outside these boards or when Python or network access is unavailable, use normal research or postings supplied by the user. An empty board list is a cue to find relevant companies, never evidence that no jobs exist.

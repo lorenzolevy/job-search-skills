@@ -42,6 +42,31 @@ class StarterTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     setup_search.setup(loc)
 
+    def test_existing_search_gains_blank_bank_once(self):
+        with tempfile.TemporaryDirectory() as d, redirect_stdout(io.StringIO()):
+            folder = Path(d) / "Returning candidate"
+            folder.mkdir()
+            previous = {
+                "profile.md": b"Museum educator, led school visits.",
+                "search.json": b'{"titles":["Museum educator"]}',
+                "Job Search Tracker.xlsx": (CORE / "assets/tracker.xlsx").read_bytes(),
+            }
+            for name, content in previous.items():
+                (folder / name).write_bytes(content)
+            setup_search.setup(folder)
+            bank = folder / "accomplishments.md"
+            self.assertEqual(bank.read_bytes(),
+                             (CORE / "assets/accomplishments-template.md").read_bytes())
+            story = "## A001 · School visits\nCoordinated visits with two other educators."
+            bank.write_text(story, encoding="utf-8")
+            setup_search.setup(folder)
+            self.assertEqual(bank.read_text(encoding="utf-8"), story)
+            for name, content in previous.items():
+                self.assertEqual((folder / name).read_bytes(), content)
+            other = Path(d) / "Another candidate"
+            setup_search.setup(other)
+            self.assertNotIn(story, (other / "accomplishments.md").read_text(encoding="utf-8"))
+
     def test_blank_templates(self):
         for file, names in [(CORE / "assets/tracker.xlsx",
                             ["Overview", "Opportunities", "Activity", "Leads", "Network", "Outreach"]),

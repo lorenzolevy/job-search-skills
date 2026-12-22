@@ -30,8 +30,17 @@ If the skill is missing, restart Codex. You can attach your résumé or describe
 | “Draft a note to the hiring manager.” | Check the person's role and draft an introduction for your review. |
 | “I applied yesterday. What should I follow up on?” | Record the submission once and review upcoming follow-ups. |
 | “Help me rehearse my interview.” | Practice one question at a time with examples from your background. |
+| “I forgot to mention I revised our volunteer training checklist.” | Add the example to your private accomplishments bank and explore its impact. |
 
 The tracker includes an overview, opportunities, activity history, leads, network and outreach. [Preview the blank tracker](skills/job-search/assets/tracker.xlsx). A saved draft never authorizes a send. You approve each recipient and message separately, and review each application before submission.
+
+## Tell your story once
+
+Share a rough anecdote, a résumé, project notes or feedback during your search. Codex keeps a private `accomplishments.md` beside your profile, asks about the most useful missing details and reuses relevant examples in applications, outreach and interview practice. Corrections update the same story. You can say “don't save this” or ask to review the bank at any time.
+
+For example, “I helped design it, but my teammate ran the rollout” narrows the claim in future drafts. Numbers are optional. The [accomplishments guide](skills/job-search/references/accomplishments.md) explains how to handle incomplete evidence.
+
+Already using an earlier version? After updating the skill, point Codex to your existing private folder and say “Build my accomplishments bank from my profile and résumé.” Setup adds missing files and preserves existing ones. No background service reads your conversations.
 
 ## Optional Oregon companion
 

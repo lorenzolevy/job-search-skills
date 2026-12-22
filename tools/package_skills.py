@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMMON = ("SKILL.md", "agents/openai.yaml")
 ASSETS = {
     "job-search": (
+        "assets/accomplishments-template.md", "references/accomplishments.md",
         "assets/profile-template.md", "assets/search-template.json", "assets/tracker.xlsx",
         "references/applications.md", "references/leads.md", "references/tracker.md",
         "scripts/leads.py", "scripts/setup_search.py",

@@ -1,6 +1,6 @@
 ---
 name: job-search
-description: Set up a private job search, find and compare openings, match referrals, tailor resumes, prepare and track applications, draft outreach, rehearse interviews and review follow-ups. Use for job seekers in any profession.
+description: Set up a private job search, build an accomplishments bank from stories, feedback and corrections, find roles and referrals, tailor resumes, prepare and track applications, draft outreach, rehearse interviews and review follow-ups. Use for job seekers in any profession.
 ---
 
 # Job Search
@@ -12,8 +12,14 @@ Work on the requested task. A request for feedback calls for discussion. Skip on
 1. Find the user's chosen private folder or offer a new folder named Job Search under their home directory, outside any repository, shared drive or skill installation. Check for an existing tracker first. Preserve existing work. Keep one candidate per folder.
 2. Invite a résumé or a short work history. Extract concrete contributions and unresolved questions. Ask for the most important missing preferences together, including target roles, location and remote constraints. Offer optional compensation, seniority, deal breakers and networking preferences. Allow skips. Confirm the profile before relying on it.
 3. Offer once, in ordinary language, “Would you like help keeping unemployment insurance work-search records? Yes, no, or later?” Default to off. If declined or deferred, finish setup without benefits files or income questions. Do not ask again on ordinary runs. If yes, ask the state. For Oregon, offer the separate [unemployment-assistant](https://github.com/lorenzolevy/job-search-skills/tree/main/skills/unemployment-assistant) and use it only when requested. Other states can use the general activity log. Do not apply Oregon rules to them.
-4. Resolve the following paths relative to this skill. Run `python scripts/setup_search.py "<private folder>"` with Python 3.10+ or copy the three assets manually as described in [the tracker guide](references/tracker.md). Populate only the local copies. Keep the profile editable through conversation. Do not store a password, sensitive ID or bank information.
+4. Resolve the following paths relative to this skill. Run `python scripts/setup_search.py "<private folder>"` with Python 3.10+ or copy the assets manually as described in [the tracker guide](references/tracker.md). Populate only the local copies. Seed the accomplishments bank from the candidate’s supported examples. Keep the profile editable through conversation. Do not store a password, sensitive ID or bank information.
 5. Ask what would be useful next. Offer to compare one role or produce a small shortlist. Reviews run on request. If scheduling is requested, agree on the time, frequency, scope and delivery before using a supported scheduler. A schedule cannot authorize messages or applications.
+
+## Build the accomplishments bank as you go
+
+During setup and ongoing job-search conversations, follow [the accomplishments guide](references/accomplishments.md). Accept informal context in any format the user provides. Capture new facts and corrections in the candidate's private `accomplishments.md` as part of the conversation, even when mentioned in passing. Honor read-only and do-not-save requests. Ask targeted questions about ownership and impact without delaying unrelated work.
+
+For returning users, initialize a missing bank from [the blank template](assets/accomplishments-template.md) and reconcile existing experience notes once. Preserve their profile, tracker and edits. Update one entry per project or distinct result. Keep unverified details separate from supported facts. Corrections supersede older wording. Read relevant entries for each role, application, message and interview. Select the most relevant evidence without double-counting. Never send the bank to an employer.
 
 ## Workflows
 

@@ -4,8 +4,12 @@ import shutil
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
-FILES = {"tracker.xlsx": "Job Search Tracker.xlsx",
-         "profile-template.md": "profile.md", "search-template.json": "search.json"}
+FILES = {
+    "tracker.xlsx": "Job Search Tracker.xlsx",
+    "profile-template.md": "profile.md",
+    "search-template.json": "search.json",
+    "accomplishments-template.md": "accomplishments.md",
+}
 
 
 def setup(folder):

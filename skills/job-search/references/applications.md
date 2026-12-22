@@ -2,6 +2,8 @@
 
 ## Work from evidence
 
+Read the relevant [accomplishments](accomplishments.md) before drafting. Map the strongest verified examples to the role and check for recent corrections. Save new facts learned during interview practice, keeping hypothetical answers separate. If the candidate clarifies an example, update it once and revise the current draft where needed.
+
 Preserve originals. Use a private folder for each employer and posting ID, or use the title and location when no ID exists. Save a short role summary, canonical URL, location, compensation terms, eligibility, responsibilities and unresolved requirements. Reuse a filled browser tab without reloading it.
 
 Map each important requirement to a specific, truthful example. Explain how adjacent skills transfer. Avoid claiming exact tool experience, years, credentials or ownership that the candidate has not confirmed. Separate team outcomes from individual work. Keep metrics, dates and job titles accurate. State gaps plainly.
