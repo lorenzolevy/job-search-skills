@@ -1,0 +1,4 @@
+interface:
+  display_name: "Oregon Unemployment Assistant"
+  short_description: "Review Oregon job contacts and weekly claim drafts"
+  default_prompt: "Use $unemployment-assistant to review my Oregon work search for the last completed week."

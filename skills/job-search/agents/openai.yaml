@@ -1,0 +1,4 @@
+interface:
+  display_name: "Job Search"
+  short_description: "Find roles, tailor applications and track follow-ups"
+  default_prompt: "Use $job-search to set up my private search or review my next steps."

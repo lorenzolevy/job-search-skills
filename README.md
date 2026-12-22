@@ -1,0 +1,61 @@
+# Job Search Skills for Codex
+
+Turn a résumé and a few preferences into a shortlist, tailored applications and a private Excel tracker. Works across professions. The Oregon unemployment companion is optional.
+
+## Get started
+
+Open Codex and paste this message. No cloning required.
+
+```text
+Install the job-search skill from https://github.com/lorenzolevy/job-search-skills/tree/main/skills/job-search
+```
+
+In the next turn, try this:
+
+```text
+Use $job-search to help me find a job. Walk me through setup, ask about my preferences and help me compare three openings.
+```
+
+If the skill is missing, restart Codex. You can attach your résumé or describe your experience. Pick a private folder **outside this repository**. You can skip optional setup questions and change preferences later.
+
+[Download just Job Search](https://github.com/lorenzolevy/job-search-skills/releases/latest/download/job-search.zip) · [How Codex skills work](https://developers.openai.com/codex/skills/)
+
+## What you can ask
+
+| Try saying | What happens |
+| --- | --- |
+| “I'm a museum educator moving into curriculum design. What fits?” | Compare current openings to your actual experience and identify gaps. |
+| “Compare this posting with my résumé.” | Review the requirements, tailor a copy and prepare application answers. |
+| “Who in my network works at these companies?” | Match names and employers from a connection export you choose. |
+| “Draft a note to the hiring manager.” | Check the person's role and draft an introduction for your review. |
+| “I applied yesterday. What should I follow up on?” | Record the submission once and review upcoming follow-ups. |
+| “Help me rehearse my interview.” | Practice one question at a time with examples from your background. |
+
+The tracker includes an overview, opportunities, activity history, leads, network and outreach. [Preview the blank tracker](skills/job-search/assets/tracker.xlsx). A saved draft never authorizes a send. You approve each recipient and message separately, and review each application before submission.
+
+## Optional Oregon companion
+
+Only install this if you want help preparing Oregon unemployment records. You can add it later and reuse your existing Activity history.
+
+```text
+Install the unemployment-assistant skill from https://github.com/lorenzolevy/job-search-skills/tree/main/skills/unemployment-assistant
+```
+
+Then ask `$unemployment-assistant` to review your last completed Oregon week. It can also work from a recap without the core tracker. It keeps earnings and weekly records in a separate workbook, checks individual instructions and leaves certification and filing to you. It cannot decide eligibility. Consult [Oregon's weekly claim guidance](https://unemployment.oregon.gov/weekly-claims).
+
+[Download just the companion](https://github.com/lorenzolevy/job-search-skills/releases/latest/download/unemployment-assistant.zip)
+
+## Privacy and requirements
+
+- Codex provides the conversation and tools. Browsing, document editing and live form assistance depend on your environment and permissions. A site may receive data as you type.
+- Keep personal files out of GitHub, including in issues and pull requests. The helper scripts do not send messages, submit forms or schedule background jobs. Only share relevant information with Codex and review what you authorize.
+- Excel templates are included. Python 3.10+ enables optional helpers using the standard library. The built-in scripts do not require third-party Python packages. Without Python, use the [manual tracker instructions](skills/job-search/references/tracker.md).
+- The board helper queries only configured public Ashby and Greenhouse boards. No employers are preselected. Matching happens locally. Ask Codex to find relevant boards or research other sites. [See discovery options](skills/job-search/references/leads.md).
+
+## Manual installation
+
+Download the ZIP for the skill you want. Extract the folder into `~/.agents/skills/` (Windows: `%USERPROFILE%\.agents\skills\`). Check that `job-search/SKILL.md` is directly inside that skills directory. Keep personal files outside the installation so updates can preserve them. Avoid duplicate installations of the same skill.
+
+## Contribute
+
+Fork the repository, create a branch and open a pull request. Run the [offline tests](CONTRIBUTING.md) with fictional data first. Changes here affect code and blank templates only. Each person's applications and preferences stay in their own workspace.

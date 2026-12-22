@@ -1,0 +1,31 @@
+# Local setup and generated files
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db
+.env*
+*.log
+*.zip
+~$*
+*.inspect.ndjson
+dist/
+private/
+workspace/
+Digests/
+Evidence/
+Applications/
+Weekly reviews/
+*.xlsx
+!skills/job-search/assets/tracker.xlsx
+!skills/unemployment-assistant/assets/oregon.xlsx
+*.csv
+*.pdf
+*.docx
+*.eml
+*.ics
+profile.md
+search.json
+*.pem
+*.key
