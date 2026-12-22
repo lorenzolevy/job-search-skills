@@ -3,6 +3,9 @@
   "skills": [],
   "locations": [],
   "exclude_titles": [],
+  "exclude_locations": [],
+  "eligible_regions": [],
+  "blocked_contacts": [],
   "boards": {
     "ashby": {},
     "greenhouse": {}

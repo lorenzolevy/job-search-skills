@@ -26,7 +26,7 @@ class StarterTests(unittest.TestCase):
             folder = Path(d) / "My search"
             setup_search.setup(folder)
             self.assertEqual(set(p.name for p in folder.iterdir()),
-                             set(setup_search.FILES.values()))
+                             set(setup_search.FILES.values()) | {setup_search.SETTINGS})
             profile = folder / "profile.md"
             profile.write_text("Museum educator", encoding="utf-8")
             setup_search.setup(folder)
@@ -53,7 +53,7 @@ class StarterTests(unittest.TestCase):
             }
             for name, content in previous.items():
                 (folder / name).write_bytes(content)
-            setup_search.setup(folder)
+            setup_search.setup(folder, label="Educator")
             bank = folder / "accomplishments.md"
             self.assertEqual(bank.read_bytes(),
                              (CORE / "assets/accomplishments-template.md").read_bytes())
@@ -102,7 +102,8 @@ class LeadTests(unittest.TestCase):
                             "Avery,Sample,The Depot,private@example.org\n", encoding="utf-8-sig")
             network = leads.contacts(path, {"the depot": "depot"})
         rows = leads.shortlist(config, [a, b, b, dict(b, ref="3", title="Buyer Intern"),
-                                         dict(a, ref="4", title="Nurse")], network)
+                                         dict(a, ref="4", title="Nurse")], network,
+                                decisions=({("depot", "avery sample")}, set(), set()))
         self.assertEqual([r["employer"] for r in rows], ["Depot", "Mills"])
         self.assertEqual(rows[0]["connections"], ["Avery Sample"])
         self.assertEqual(rows[0]["matched_skills"], ["inventory"])
@@ -137,7 +138,8 @@ class WeekTests(unittest.TestCase):
     def test_boundaries_and_duplicates(self):
         def row(day, action, key):
             return {**dict.fromkeys(week.COLUMNS, ""), "Date": day, "Action": action,
-                    "Action ID": key, "Details": "Test"}
+                    "Action ID": key, "Details": "Test", "Completion":"Completed",
+                    "Contact type":"Other"}
         rows = [row("2025-02-01", "Application", "before"),
                 row("2025-02-02", "Application", "a"),
                 row("2025-02-02", "Application", "a"),
@@ -146,8 +148,8 @@ class WeekTests(unittest.TestCase):
                 row("2025-02-09", "Interview", "after"),
                 row("", "Listing review", "undated")]
         result = week.review(enumerate(rows, 2), date(2025, 2, 2))
-        self.assertEqual([r["Action ID"] for r in result["activities"]], ["a", "c"])
-        self.assertEqual([r[0] for r in result["verify"]], [3, 8])
+        self.assertEqual([r["Action ID"] for r in result["activities"]], ["c"])
+        self.assertEqual([r[0] for r in result["verify"]], [3, 4, 8])
         self.assertEqual(len(result["excluded"]), 1)
         self.assertEqual(week.event_date("45690"), date(2025, 2, 2))
         with self.assertRaises(ValueError):

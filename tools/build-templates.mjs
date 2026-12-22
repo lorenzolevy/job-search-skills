@@ -11,22 +11,22 @@ const core = [
  ['Opportunities','Employer|Role|Stage|Next step|Follow-up|Applied on|Location|Posting ID|Source URL|Pay and terms|Notes',
   [195,245,155,275,145,145,200,180,280,230,320], 'EF',
   {C:'Shortlist|Draft|Applied|Screen|Interview|Offer|Accepted|Declined|Rejected|Withdrawn|Closed|Hold'}],
- ['Activity','Date|Employer|Role|Action|Details|Method|Outcome|Location|Posting ID|Contact|Evidence|Action ID',
-  [145,190,215,175,340,140,210,190,190,200,235,160], 'A',
-  {D:'Application|Interview|Job inquiry|Resume update|Listing review|Networking|Workshop|Other search|Draft|Follow-up|Admin|Status change'}],
+ ['Activity','Date|Employer|Role|Action|Details|Method|Outcome|Location|Posting ID|Contact|Evidence|Action ID|Completion|Contact type|Business phone|Business address|Count once',
+  [145,190,215,175,340,140,210,190,190,200,235,160,160,150,170,260,140], 'A',
+  {D:'Application|Interview|Job inquiry|Resume update|Listing review|Networking|Workshop|Other search|Draft|Follow-up|Admin|Status change',M:'Review|Scheduled|Completed|Canceled|Excluded',N:'Review|Direct|Other'}],
  ['Leads','Employer|Role|Decision|Location|Why it fits|Questions|Pay|Posting ID|Source URL|Checked on',
   [190,255,145,210,280,290,150,175,270,140], 'J',
   {C:'New|Shortlist|Passed|Hold|Applied|Closed'}],
  ['Network','Name|Employer|Relationship|Contact preference|Source|Last contact|Notes',
   [190,190,235,210,250,155,320], 'F',
-  {D:'Review|Hold|Do not contact'}],
+  {D:'Review|Open|Hold|Do not contact'}],
  ['Outreach','Employer|Role|Recipient|Channel|Status|Sent on|Follow-up|Subject|Draft or reference|Notes',
   [185,225,185,130,140,140,140,230,350,255], 'FG',
   {E:'Draft|Hold|Sent|Replied|Closed|Do not contact'}],
 ];
 const companion = [
- ['UI weeks','Sunday|Saturday|Activities|Direct contacts|To verify|Income check|Claim status|Filed on|Evidence or next step',
-  [145,145,120,150,120,180,165,145,350], 'ABH',
+ ['UI weeks','Sunday|Saturday|Activities|Direct contacts|To verify|Income check|Claim status|Filed on|Evidence or next step|Distinct employers|Reviewed on',
+  [145,145,120,150,120,180,165,145,350,185,145], 'ABHK',
   {F:'Pending|None confirmed|Pay confirmed|Review',G:'Week open|In review|Draft filled|Filed|Not claiming'}],
  ['Pay review','Week starting|Payer|Pay item|Period covered|Payment date|Hours worked|Gross amount|Status|Evidence or question',
   [150,215,200,210,160,145,150,145,350], 'AE',
@@ -40,21 +40,29 @@ function grid(book,[name,labels,widths,dates,lists],accent) {
   assert.equal(widths.length,columns.length);
   const r=a=>sheet.getRange(a);
   r('A1:'+end+'1').values=[columns];
-  const tab=sheet.tables.add('A1:'+end+'2',true,name.replaceAll(' ','')+'Records');
+  const tab=sheet.tables.add('A1:'+(name==='Activity'?'P':end)+'2',true,name.replaceAll(' ','')+'Records');
   tab.style='TableStyleLight1';
   r('A1:'+end+'1').format={fill:accent,font:font('#FFFFFF',11,true),verticalAlignment:'center',rowHeightPx:40};
   r('A2:'+end+'101').format={font:font(navy,11),wrapText:true,verticalAlignment:'center',rowHeightPx:46};
   r('A2:'+end+'2').format.fill='#F0F7F9';
   widths.forEach((w,i)=>{ r(letter(i)+'1').format.columnWidthPx=w; });
-  for (const k of dates) r(k+'2:'+k+'501').setNumberFormat('mmm d, yyyy');
+  for (const k of dates) r(k+'2:'+k+'5001').setNumberFormat('mmm d, yyyy');
   for (const [k,choices] of Object.entries(lists)) {
-    const range=r(k+'2:'+k+'501');
+    const range=r(k+'2:'+k+'5001');
     range.dataValidation={rule:{type:'list',values:choices.split('|')}};
     range.format.font=font('#165F99',11,true);
   }
+  if (name==='Activity') {
+    const check = r('Q2:Q5001');
+    check.formulas=Array.from({length:5000},(_,i)=>{
+      const n=i+2;
+      return ['=IF(L'+n+'="","",IF(COUNTIF($L$2:$L$5001,L'+n+')>1,"Review",IF(AND(M'+n+'="Completed",A'+n+'<>"",D'+n+'<>""),"Yes","No")))'];
+    });
+    check.format.font=font(teal,10,true);
+  }
   if (name==='Pay review') {
-    r('F2:F501').setNumberFormat('0.00');
-    r('G2:G501').setNumberFormat('$#,##0.00');
+    r('F2:F5001').setNumberFormat('0.00');
+    r('G2:G5001').setNumberFormat('$#,##0.00');
   }
 }
 function overview(s) {
@@ -73,9 +81,9 @@ function overview(s) {
   line('B1:G1','JOB SEARCH     /     OVERVIEW',navy,'#7AE3CC',10,true);
   line('B2:G2','My search at a glance',navy,'#FFFFFF',23,true);
   r('A2').format.rowHeightPx=43;
-  line('B3:G3','Add roles to Opportunities and record each completed step once in Activity.',navy,'#E5EFF4',12);
-  const cards=[['B','C','Applications sent','=COUNTIF(Activity!D2:D5001,"Application")'],
-    ['D','E','Interviews completed','=COUNTIF(Activity!D2:D5001,"Interview")'],
+  line('B3:G3','Record each completed action once in Activity with its date, unique ID and completion status.',navy,'#E5EFF4',12);
+  const cards=[['B','C','Applications sent','=COUNTIFS(Activity!D2:D5001,"Application",Activity!Q2:Q5001,"Yes")'],
+    ['D','E','Interviews completed','=COUNTIFS(Activity!D2:D5001,"Interview",Activity!Q2:Q5001,"Yes")'],
     ['F','G','Outreach drafts','=COUNTIF(Outreach!E2:E5001,"Draft")']];
   for(const [k,j,label,formula] of cards) {
     const bg=k==='D'?'#D7F2EC':'#FFFFFF';
@@ -120,9 +128,23 @@ for(const [name,tabs] of [['tracker',core],['oregon',companion]]) {
   if(first){
     const s=saved.worksheets.getItem('Overview');
     for(const addr of ['B6','D6','F6']) assert.equal(s.getRange(addr).values[0][0],0);
-    saved.worksheets.getItem('Activity').getRange('D2:D3').values=[['Application'],['Interview']];
+    const log=saved.worksheets.getItem('Activity');
+    log.getRange('A2:A3').values=[[45555],[45556]];
+    log.getRange('L2:M3').values=[['event-1','Completed'],['event-2','Completed']];
+    log.getRange('D2:D3').values=[['Application'],['Interview']];
     saved.worksheets.getItem('Outreach').getRange('E2').values=[['Draft']];
     saved.recalculate();
     for(const addr of ['B6','D6','F6']) assert.equal(s.getRange(addr).values[0][0],1);
+    log.getRange('L3').values=[['event-1']];
+    saved.recalculate();
+    for(const addr of ['B6','D6']) assert.equal(s.getRange(addr).values[0][0],0);
+    log.getRange('A5001').values=[[45567]];
+    log.getRange('D5001').values=[['Interview']];
+    log.getRange('L5001:M5001').values=[['event-3','Scheduled']];
+    saved.recalculate();
+    assert.equal(s.getRange('D6').values[0][0],0);
+    log.getRange('M5001').values=[['Completed']];
+    saved.recalculate();
+    assert.equal(s.getRange('D6').values[0][0],1);
   }
 }

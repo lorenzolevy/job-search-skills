@@ -16,4 +16,8 @@ From the project root, run `python -B -m unittest discover -s tests -v` with Pyt
 
 ## Packaging
 
-Run `python -B tools/package_skills.py` to build one ZIP per skill under `dist/`. Each archive contains its named skill folder. The packager includes only the listed distribution files. Review the archives before releasing them.
+Run `python -B tools/package_skills.py` from a clean commit. Git and Python 3.10+ are required for packaging. The same command runs in read-only CI on pushes and pull requests. It checks the tracked file list, skill folders, starter fingerprints, workbook parts, local links and both copies of the workbook reader. It runs the tests and compares each ZIP entry with Git. The installer also reads files directly from the repository.
+
+For intentional changes to blank templates, inspect every changed field and all decompressed workbook parts, including unused strings and metadata. Confirm there are no personal records or external references. Then update only the reviewed SHA-256 fingerprints in `tools/package_skills.py`. Add new files to the appropriate manifest explicitly. Keep both standalone readers identical. For migration checks, use a temporary copy, confirm the original bytes, compare imported row totals and verify refusal to overwrite an existing destination.
+
+Review the staged files and commit history by hand before pushing. Automated checks cannot detect every name or personal detail. Release only the two verified ZIPs from `dist/`, target the printed commit and compare the uploaded digests to the printed values. CI performs no publication.

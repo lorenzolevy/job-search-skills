@@ -1,71 +1,98 @@
-"""Read the job-search Activity sheet for one Oregon week. No writes or network."""
+"""Read a Sunday–Saturday search log. Never file a claim or determine eligibility."""
 import argparse
+from collections import defaultdict
+from datetime import date, datetime, timedelta
 import json
-import posixpath
-import re
-import xml.etree.ElementTree as ET
-from datetime import date, timedelta
 from pathlib import Path
-from zipfile import ZipFile, BadZipFile
+import re
+from workbooks import FORMULA, sheets
 
 COLUMNS = ("Date", "Employer", "Role", "Action", "Details", "Method", "Outcome",
            "Location", "Posting ID", "Contact", "Evidence", "Action ID")
-SKIP = {"Draft", "Admin", "Status change"}
+EXTRA = ("Completion", "Contact type", "Business phone", "Business address")
+LEGACY = {"Date", "Classification", "Activity or details", "Employer", "Position",
+          "Location", "Method", "Outcome", "Posting ID", "Phone", "Address",
+          "Contact person", "Week if undated"}
+SKIP = {"draft", "admin", "status change", "confirmation", "receipt", "reminder"}
+CONTACTS = {"application", "job inquiry", "interview"}
+OTHER = {"resume update", "listing review", "networking", "workshop", "other search"}
+PENDING = re.compile(r"\b(scheduled|planned|pending|next week|reminder|draft|cancelled|canceled|"
+                     r"postponed|not (?:yet )?(?:sent|submitted|completed|held|applied)|"
+                     r"no[- ]show|invited|upcoming|will apply|to do|automatic confirmation|automated confirmation|confirmation only)\b", re.I)
 
 
-def cell_text(cell, strings):
-    if cell.find("{*}f") is not None:
-        return "[formula - verify]"
-    if cell.get("t") == "inlineStr":
-        return "".join(n.text or "" for n in cell.iter() if n.tag.endswith("}t"))
-    value = cell.findtext("{*}v", "") or ""
-    if cell.get("t") == "s":
-        return strings[int(value)]
-    return value.strip()
+def norm(value):
+    return " ".join(str(value or "").casefold().split())
+
+
+def employer_key(value):
+    return re.sub(r"\s+(?:inc|llc|ltd|corporation|incorporated|corp)$", "",
+                  re.sub(r"[\W_]+", " ", norm(value)).strip())
+
+
+def selected_tracker(path, label):
+    path = Path(path).expanduser()
+    if path.is_symlink():
+        raise ValueError("Select the local workbook directly")
+    path = path.resolve()
+    settings = path.parent / "workspace.json"
+    if settings.is_symlink():
+        raise ValueError("Use local workspace settings")
+    if settings.exists():
+        cfg = json.loads(settings.read_text(encoding="utf-8"))
+        if (not isinstance(cfg, dict) or cfg.get("version") != 1 or not label
+                or cfg.get("label") != label or cfg.get("paused") is not False):
+            raise ValueError("Check the active workspace, matching --label and pause setting")
+    elif label:
+        raise ValueError("No workspace label available. Verify the selected folder")
+    return load_tracker(path)
+
+
+def load_tracker(path):
+    tabs = sheets(path, {"Activity", "Work search"})
+    head, data = tabs.get("Activity", (set(), []))
+    if set(COLUMNS) <= head:
+        if head.intersection(EXTRA) and not set(EXTRA) <= head:
+            raise ValueError("Incomplete v2 Activity header. Check the tracker before review.")
+        version = "core-v2" if set(EXTRA) <= head else "core-v1"
+        return version, [(n, {k: r.get(k, "") for k in COLUMNS + EXTRA}) for n, r in data
+                         if any(r.get(k) for k in COLUMNS + EXTRA)]
+    old, rows = tabs.get("Work search", (set(), []))
+    if not LEGACY <= old:
+        raise ValueError("Unrecognized tracker. Review the original manually.")
+    # The combined tracker uses a separate log. Never count its timeline as well.
+    mapped = []
+    for n, row in rows:
+        if not any(row.get(k) for k in LEGACY) or norm(row["Classification"]) == "excluded":
+            continue
+        direct = norm(row["Classification"]) == "direct contact"
+        method = norm(row["Method"])
+        action = "Interview" if "recruiter" in method else "Job inquiry"
+        if "application" in method:
+            action = "Application"
+        item = {k: row.get(k, "") for k in COLUMNS}
+        item.update({"Action ID": f"legacy-{n}", "Role": row["Position"],
+                     "Action": action if direct else "Other search",
+                     "Details": row["Activity or details"], "Contact": row["Contact person"],
+                     "Business phone": row["Phone"], "Business address": row["Address"],
+                     "Completion": "Review", "Contact type": "Direct" if direct else "Review",
+                     "Week if undated": row["Week if undated"]})
+        mapped.append((n, item))
+    return "combined-v1", mapped
 
 
 def read_activity(path):
-    with ZipFile(path) as book:
-        if sum(part.file_size for part in book.infolist()) > 80_000_000:
-            raise ValueError("Use a smaller, private export of Activity.")
-        workbook = ET.fromstring(book.read("xl/workbook.xml"))
-        props = workbook.find("{*}workbookPr")
-        if props is not None and props.get("date1904") in ("true", "1"):
-            raise ValueError("Verify dates manually for 1904 workbooks.")
-        sheets = {s.get("name"): s for s in workbook.findall("{*}sheets/{*}sheet")}
-        if "Activity" not in sheets:
-            raise ValueError("Expected an Activity sheet. Check the tracker version.")
-        key = next(v for k, v in sheets["Activity"].attrib.items() if k.endswith("}id"))
-        rels = ET.fromstring(book.read("xl/_rels/workbook.xml.rels"))
-        link = next(r for r in rels if r.get("Id") == key)
-        target = posixpath.normpath(posixpath.join("xl", link.get("Target"))).lstrip("/")
-        if not target.startswith("xl/worksheets/") or link.get("TargetMode") == "External":
-            raise ValueError("Expected a local worksheet.")
-        strings = []
-        if "xl/sharedStrings.xml" in book.namelist():
-            strings = ["".join(t.text or "" for t in si.findall(".//{*}t"))
-                       for si in ET.fromstring(book.read("xl/sharedStrings.xml"))]
-        header = {}
-        for row in ET.fromstring(book.read(target)).findall("{*}sheetData/{*}row"):
-            n = int(row.get("r"))
-            values = {re.sub(r"\d", "", c.get("r")): cell_text(c, strings)
-                      for c in row.findall("{*}c")}
-            if n == 1:
-                header = {v: k for k, v in values.items()}
-                if not set(COLUMNS).issubset(header):
-                    raise ValueError("Activity headers differ. Review the sheet manually.")
-            elif header:
-                item = {name: values.get(header[name], "") for name in COLUMNS}
-                if any(item.values()):
-                    yield n, item
-        if not header:
-            raise ValueError("Missing Activity header.")
+    yield from load_tracker(path)[1]
 
 
 def event_date(value):
+    value = str(value).strip()
     if re.fullmatch(r"\d{1,7}(?:\.\d+)?", value):
-        return date(1899, 12, 30) + timedelta(days=int(float(value)))
-    return date.fromisoformat(value)
+        day = int(float(value))
+        if day < 1:
+            raise ValueError("Invalid Excel day")
+        return date(1899, 12, 30) + timedelta(days=day)
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).date()
 
 
 def review(rows, start):
@@ -74,48 +101,112 @@ def review(rows, start):
     end = start + timedelta(days=6)
     result = dict(sunday=start.isoformat(), saturday=end.isoformat(),
                   activities=[], verify=[], excluded=[])
-    keys, events = set(), set()
-    for n, row in rows:
-        if row["Action"] in SKIP:
-            continue
+    issues = defaultdict(list)
+    ids, events = defaultdict(list), defaultdict(list)
+    candidates, excluded = {}, {}
+    for n, raw in rows:
+        r = {k: str(v or "").strip() for k, v in raw.items()}
+        action, status = norm(r.get("Action")), norm(r.get("Completion"))
+        key = norm(r.get("Action ID"))
         try:
-            day = event_date(row["Date"])
+            day = event_date(r.get("Date", ""))
         except (ValueError, OverflowError):
-            result["verify"].append([n, "Confirm missing or invalid date"])
+            if action in SKIP or status in {"excluded", "canceled", "cancelled"}:
+                continue
+            if r.get("Week if undated"):
+                try:
+                    if event_date(r["Week if undated"]) != start:
+                        continue
+                except (ValueError, OverflowError):
+                    pass
+            issues[n].append("Confirm missing or invalid date")
+            if key:
+                ids[key].append(n)
             continue
+        if key:
+            ids[key].append(n)
         if not start <= day <= end:
             continue
-        key = row["Action ID"].strip().casefold()
-        event = (day, *(row[field].casefold() for field in
-                         ("Action", "Employer", "Role", "Posting ID", "Details")))
-        if (key and key in keys) or event in events:
-            result["excluded"].append([n, "Possible duplicate. Check the original."])
+        if action in SKIP or status in {"excluded", "canceled", "cancelled"}:
+            excluded[n] = "Administrative, canceled or excluded"
             continue
-        events.add(event)
-        if key:
-            keys.add(key)
-        missing = [k for k in ("Action", "Action ID") if not row[k]]
-        if row["Action"] in {"Application", "Interview", "Job inquiry"}:
-            missing += [k for k in ("Employer", "Role", "Method", "Outcome", "Location")
-                        if not row[k]]
-            if not row["Posting ID"]:
+        r["Date"] = day.isoformat()
+        candidates[n] = r
+        if not key:
+            issues[n].append("Missing Action ID")
+        if status != "completed" or PENDING.search(r.get("Outcome", "") + " " + r.get("Details", "")):
+            issues[n].append("Confirm completion and outcome")
+        if action not in CONTACTS | OTHER:
+            issues[n].append("Verify activity type")
+        category = norm(r.get("Contact type"))
+        if category not in {"direct", "other"}:
+            issues[n].append("Verify direct or other classification")
+        if action in {"application", "job inquiry"} and category != "direct":
+            issues[n].append("Confirm employer contact")
+        if action in OTHER and category == "direct":
+            issues[n].append("Verify basis for direct contact")
+        if category == "direct":
+            missing = [k for k in ("Employer", "Role", "Method", "Outcome", "Location")
+                       if not r.get(k)]
+            if not r.get("Posting ID") and not (r.get("Business phone") and r.get("Business address")):
                 missing.append("posting ID or business details")
-        elif not row["Details"]:
-            missing.append("Details")
-        if missing:
-            result["verify"].append([n, "Check " + ", ".join(missing)])
-        if "[formula - verify]" in row.values():
-            result["verify"].append([n, "Check formula fields manually"])
-        result["activities"].append({"row": n, **row, "Date": day.isoformat()})
+            if "recruiter" in norm(r.get("Method")) and not r.get("Contact"):
+                missing.append("recruiter")
+            if not employer_key(r.get("Employer")):
+                missing.append("employer identity")
+            if missing:
+                issues[n].append("Check " + ", ".join(missing))
+        elif not r.get("Details"):
+            issues[n].append("Missing activity details")
+        if any(value == FORMULA for field, value in r.items() if field != "Evidence"):
+            issues[n].append("Verify computed fields")
+        identity = (employer_key(r.get("Employer")), norm(r.get("Posting ID")) or norm(r.get("Role")))
+        if action == "application":
+            fingerprint = (action, *identity)
+        elif action in CONTACTS:
+            fingerprint = (action, day, *identity, norm(r.get("Contact")), norm(r.get("Method")))
+        else:
+            fingerprint = (action, day, *identity, norm(r.get("Details")))
+        events[fingerprint].append(n)
+
+    for groups, label in [(ids, "Conflicting Action ID"), (events, "Possible duplicate")]:
+        for group in groups.values():
+            if len(group) > 1:
+                for n in group:
+                    if n in candidates:
+                        issues[n].append(f"{label} in rows {group}")
+    employers = set()
+    direct = 0
+    for n, item in candidates.items():
+        if n in issues:
+            continue
+        result["activities"].append({"row": n, **item})
+        if norm(item.get("Contact type")) == "direct":
+            direct += 1
+            employers.add(employer_key(item["Employer"]))
+    result["verify"] = [[n, ". ".join(v)] for n, v in sorted(issues.items())]
+    result["excluded"] = [[n, why] for n, why in sorted(excluded.items())]
+    result["counts"] = {"completed": len(result["activities"]), "direct": direct,
+                        "distinct_employers": len(employers), "review": len(issues)}
+    result["warnings"] = []
+    if direct > len(employers):
+        result["warnings"].append("Repeated employer. Review distinct employer coverage.")
+    if len(employers) < 2:
+        result["warnings"].append("Fewer than two distinct employers. Check individual instructions.")
     return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("tracker", type=Path)
+    parser.add_argument("tracker")
     parser.add_argument("sunday", type=date.fromisoformat)
+    parser.add_argument("--label")
     args = parser.parse_args()
     try:
-        print(json.dumps(review(read_activity(args.tracker), args.sunday), indent=2))
-    except (ValueError, OSError, BadZipFile, ET.ParseError, KeyError, IndexError) as exc:
+        schema, data = selected_tracker(args.tracker, args.label)
+        report = review(data, args.sunday)
+        if schema != "core-v2":
+            report["warnings"].append("Prior format. Confirm completion and classification manually.")
+        print(json.dumps({"schema": schema, **report}, indent=2))
+    except (ValueError, OSError, OverflowError) as exc:
         parser.error(str(exc))

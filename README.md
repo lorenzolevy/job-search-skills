@@ -10,7 +10,7 @@ Open Codex and paste this message. No cloning required.
 Install the job-search skill from https://github.com/lorenzolevy/job-search-skills/tree/main/skills/job-search
 ```
 
-In the next turn, try this:
+Then ask Codex to start your search.
 
 ```text
 Use $job-search to help me find a job. Walk me through setup, ask about my preferences and help me compare three openings.
@@ -26,7 +26,7 @@ If the skill is missing, restart Codex. You can attach your résumé or describe
 | --- | --- |
 | “I'm a museum educator moving into curriculum design. What fits?” | Compare current openings to your actual experience and identify gaps. |
 | “Compare this posting with my résumé.” | Review the requirements, tailor a copy and prepare application answers. |
-| “Who in my network works at these companies?” | Match names and employers from a connection export you choose. |
+| “Who in my network works at these companies?” | Match your chosen local export to reviewed contact preferences. |
 | “Draft a note to the hiring manager.” | Check the person's role and draft an introduction for your review. |
 | “I applied yesterday. What should I follow up on?” | Record the submission once and review upcoming follow-ups. |
 | “Help me rehearse my interview.” | Practice one question at a time with examples from your background. |
@@ -41,6 +41,19 @@ Share a rough anecdote, a résumé, project notes or feedback during your search
 For example, “I helped design it, but my teammate ran the rollout” narrows the claim in future drafts. Numbers are optional. The [accomplishments guide](skills/job-search/references/accomplishments.md) explains how to handle incomplete evidence.
 
 Already using an earlier version? After updating the skill, point Codex to your existing private folder and say “Build my accomplishments bank from my profile and résumé.” Setup adds missing files and preserves existing ones. No background service reads your conversations.
+
+## Keeping your existing search
+
+Pick a short label for each person's folder. The local `workspace.json` remembers that label, whether to revisit optional setup, which tracker format was detected and whether your search is paused. Ask Codex to pause or resume. If you have scheduled reviews, check their scheduler separately. No schedule is installed by default.
+
+| Feature | Current portable skill | Earlier portable tracker | Older combined workspace |
+| --- | --- | --- | --- |
+| Job tracking | Separate tracker, profile and bank | Existing files preserved | Keep using its original writer |
+| Weekly review | Explicit completion and contact type | Confirm older rows manually | Read the separate Work search log for review |
+| Referrals | Public boards, selected local export and reviewed Open contacts | Review preferences before displaying names | Existing local scripts and settings stay separate |
+| Upgrade | No conversion needed | Optional new portable copy | Optional job-only copy, original retains benefit history |
+
+Ask “Check my tracker version and show me what would transfer.” The optional [copy-only migration](skills/job-search/references/tracker.md) requires the Codex Node spreadsheet runtime or manual mapping. It leaves the original in place. Verify counts, dates, evidence, decisions and links before using a new tracker. The ZIPs contain the portable skills and empty templates. They exclude private workspaces and custom local automation.
 
 ## Optional Oregon companion
 

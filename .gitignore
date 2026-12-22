@@ -31,3 +31,5 @@ accomplishments.md
 search.json
 *.pem
 *.key
+workspace.json
+*.snapshot.json
