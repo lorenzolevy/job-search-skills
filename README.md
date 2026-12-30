@@ -25,6 +25,7 @@ If the skill is missing, restart Codex. You can attach your résumé or describe
 | Try saying | What happens |
 | --- | --- |
 | “I'm a museum educator moving into curriculum design. What fits?” | Compare current openings to your actual experience and identify gaps. |
+| “I built sales reports in Salesforce. Should I apply to a team that uses HubSpot?” | Compare the reporting work, explain how to pitch it and flag any HubSpot credentials the employer requires. |
 | “Compare this posting with my résumé.” | Review the requirements, tailor a copy and prepare application answers. |
 | “Who in my network works at these companies?” | Match your chosen local export to reviewed contact preferences. |
 | “Draft a note to the hiring manager.” | Check the person's role and draft an introduction for your review. |
@@ -41,6 +42,12 @@ Share a rough anecdote, a résumé, project notes or feedback during your search
 For example, “I helped design it, but my teammate ran the rollout” narrows the claim in future drafts. Numbers are optional. The [accomplishments guide](skills/job-search/references/accomplishments.md) explains how to handle incomplete evidence.
 
 Already using an earlier version? After updating the skill, point Codex to your existing private folder and say “Build my accomplishments bank from my profile and résumé.” Setup adds missing files and preserves existing ones. No background service reads your conversations.
+
+## Find roles that use different tools
+
+Describe what you did and which tools you used. Codex can look beyond product names, explain the overlap and suggest a sentence you can use in an application. For example, if you ran checkout A/B tests, a product experimentation role is worth a look. If the form asks how long you used Adobe Target, only time with that product counts.
+
+This works in conversation across professions. The optional [local matching helper](skills/job-search/references/leads.md) also recognizes groups of related tools and methods. It works with existing searches. You can add groups for your field or turn related matches off in your private settings.
 
 ## Keeping your existing search
 

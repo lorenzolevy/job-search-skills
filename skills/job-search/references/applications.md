@@ -8,6 +8,10 @@ Preserve originals. Use a private folder for each employer and posting ID, or us
 
 Map each important requirement to a specific, truthful example. Explain how adjacent skills transfer. Avoid claiming exact tool experience, years, credentials or ownership that the candidate has not confirmed. Separate team outcomes from individual work. Keep metrics, dates and job titles accurate. State gaps plainly.
 
+When a [transferable match](leads.md) matters, lead with what the candidate built, changed or measured. Name the tool they actually used. Connect that example to the employer's goal in a cover letter or interview. For example, “I built pipeline reports in Salesforce so managers could spot stalled deals. I'd start with the same question when designing your HubSpot reports.” Use only details the candidate supports.
+
+Read screening questions literally. A request for modern frontend framework experience can include work in Marko, Angular, React or Vue. For years in React, use confirmed React dates alone. For overlapping projects, count each period once. If the candidate ran A/B tests, distinguish their part in implementation, design and analysis. Ask about the specific platform if the answer changes a required field. Leave uncertain answers for review.
+
 ## Draft and review
 
 Tailor a copy of the résumé. Match length, language and conventions to the profession and market. Prefer clear headings, readable type and selectable text. When requested and supported, prepare both an editable document and a PDF, then verify extracted text, layout, page count and links. Honor the employer's format. Supply a cover letter only when useful and accepted.

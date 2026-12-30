@@ -16,14 +16,15 @@ ASSETS = {
         "assets/accomplishments-template.md", "references/accomplishments.md",
         "assets/profile-template.md", "assets/search-template.json", "assets/tracker.xlsx",
         "references/applications.md", "references/leads.md", "references/tracker.md",
-        "scripts/leads.py", "scripts/setup_search.py", "scripts/migrate.mjs",
+        "scripts/leads.py", "scripts/skill_matching.py", "scripts/setup_search.py", "scripts/migrate.mjs",
     ),
     "unemployment-assistant": ("assets/oregon.xlsx", "scripts/week.py"),
 }
 REPO_FILES = {
     ".gitattributes", ".gitignore", "README.md", "CONTRIBUTING.md",
     "tools/build-templates.mjs", "tools/package_skills.py", "tests/test_skills.py",
-    "tests/test_reliability.py", "tests/test_release.py", ".github/workflows/check.yml",
+    "tests/test_reliability.py", "tests/test_release.py", "tests/test_transfer.py",
+    ".github/workflows/check.yml",
 }
 SKILL_FILES = {f"skills/{skill}/{name}" for skill, files in ASSETS.items()
                for name in COMMON + files}
@@ -31,7 +32,7 @@ SKILL_FILES = {f"skills/{skill}/{name}" for skill, files in ASSETS.items()
 APPROVED = {
     "skills/job-search/assets/accomplishments-template.md": "86593af5237d16fd79ba3281c761d4c452b63d8b8aa21089912c401e2e2f6c49",
     "skills/job-search/assets/profile-template.md": "1c61b0065ff84098f3a4ebd544b8b80b1142cce3bf56cabf0fc55542e8e1623d",
-    "skills/job-search/assets/search-template.json": "017f58cc1739a0f57722143d5c2de54fc6bd001ebe5d5609f07cfe5af4f9bd40",
+    "skills/job-search/assets/search-template.json": "a6454e743c5c2bd25f4647c3a062a274ac8e28372a1a3d6ffe6ec1925cab23b7",
     "skills/job-search/assets/tracker.xlsx": "ac620b4afafbbdc0898ee1da5e4fd8be18e126bb711e681e6353aa214d6ee239",
     "skills/unemployment-assistant/assets/oregon.xlsx": "c629607def135cc05fb54a3609d9bb2deb0bca74a63631ea9f2ba9e4e39af30e"
 }

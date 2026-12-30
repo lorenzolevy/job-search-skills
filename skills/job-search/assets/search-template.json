@@ -1,6 +1,8 @@
 {
   "titles": [],
   "skills": [],
+  "include_related": true,
+  "skill_groups": {},
   "locations": [],
   "exclude_titles": [],
   "exclude_locations": [],

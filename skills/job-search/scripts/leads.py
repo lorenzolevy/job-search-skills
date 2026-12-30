@@ -6,6 +6,7 @@ import json
 import re
 import sys
 from setup_search import read_settings
+from skill_matching import SkillMatcher, groups_for
 from workbooks import FORMULA, sheets
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,7 +47,9 @@ def listing(provider, company, row):
     else:
         url = row.get("absolute_url")
         locations = [(row.get("location") or {}).get("name")]
-        body = re.sub(r"<[^>]+>", " ", html.unescape(row.get("content") or ""))
+        body = re.sub(r"</?(?:p|li|div|br|h[1-6])\b[^>]*>", "\n",
+                      html.unescape(row.get("content") or ""), flags=re.I)
+        body = re.sub(r"<[^>]+>", " ", body)
         pay = None
         published = row.get("first_published")
     url = clean(url)
@@ -54,17 +57,18 @@ def listing(provider, company, row):
     if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
             or not clean(row.get("title")) or not row.get("id")):
         return None
+    body = "\n".join(clean(line) for line in str(body or "").splitlines() if line.strip())
     return dict(provider=provider, employer=company, title=clean(row["title"]),
                 ref=str(row["id"]), url=url, location=clean(" / ".join(
                     dict.fromkeys(clean(x) for x in locations if x))),
-                published=clean(published), pay=clean(pay), body=clean(body))
+                published=clean(published), pay=clean(pay), body=body)
 
 
 def fetch(provider, company, token, warnings=None):
     if provider not in ENDPOINTS or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", token):
         raise ValueError("Invalid board provider or public board token")
     request = Request(ENDPOINTS[provider].format(token),
-                      headers={"Accept": "application/json", "User-Agent": "JobSearchSkills/0.3"})
+                      headers={"Accept": "application/json", "User-Agent": "JobSearchSkills/0.4"})
     with build_opener(NoRedirect).open(request, timeout=15) as response:
         raw = response.read(25_000_001)
     if len(raw) > 25_000_000:
@@ -126,6 +130,7 @@ def validate(config):
         values = config.get(field, [])
         if not isinstance(values, list) or not all(isinstance(x, str) and clean(x) for x in values):
             raise ValueError(field + " must be a list of nonempty strings")
+    groups_for(config)
     aliases = config.get("aliases", {})
     boards = config.get("boards", {})
     if not isinstance(aliases, dict) or not all(isinstance(v, str) and clean(v) for v in aliases.values()):
@@ -144,18 +149,6 @@ def title_match(term, title):
     return matches(term, title) or (len(words) > 1 and bool(re.search(
         r"(?<!\w)" + r"(?:[\W_]+\w+){0,2}[\W_]+".join(map(re.escape, words)) + r"(?!\w)",
         title, re.I)))
-
-
-def skill_mention(term, text):
-    for clause in re.split(r"[\n;!?]|[.]\s+", text):
-        if not matches(term, clause):
-            continue
-        word = re.escape(term)
-        if not re.search(rf"\b(?:no|without)\b[^,]{{0,32}}(?<!\w){word}(?!\w)|"
-                         rf"(?<!\w){word}(?!\w)[^,]{{0,35}}\b(?:not|isn't|unnecessary)\b",
-                         clause, re.I):
-            return True
-    return False
 
 
 def restrictions(tabs, aliases):
@@ -193,9 +186,10 @@ def shortlist(config, jobs, network=None, *, decisions=None):
     allowed, blocked, stopped = decisions or (set(), set(), set())
     blocked = blocked | {clean(n).casefold() for n in config.get("blocked_contacts", [])}
     aliases = {clean(k).casefold(): clean(v).casefold() for k, v in config.get("aliases", {}).items()}
-    titles, skills, places, excluded = [
+    matcher = SkillMatcher(config)
+    titles, places, excluded = [
         [clean(x) for x in config.get(k, [])]
-        for k in ("titles", "skills", "locations", "exclude_titles")]
+        for k in ("titles", "locations", "exclude_titles")]
     selected, seen = [], set()
     for job in jobs:
         name = clean(job["employer"]).casefold()
@@ -228,13 +222,13 @@ def shortlist(config, jobs, network=None, *, decisions=None):
         i = next((i for i, p in enumerate(places) if matches(p, location_text)), len(places))
         people = sorted(n for n in network.get(company, set())
                         if (company, clean(n).casefold()) in allowed and clean(n).casefold() not in blocked)
-        found = [s for s in skills if skill_mention(s, title + "\n" + body)]
+        evidence, points = matcher.match(title + "\n" + body)
         result = {k: job[k] for k in ("provider", "employer", "title", "ref", "url",
                                       "location", "published", "pay") if k in job}
-        result.update(matched_skills=found, connections=people,
+        result.update(evidence, connections=people,
                       location_preference=places[i] if i < len(places) else None,
                       review_location=verify, matched_location=location_text)
-        selected.append(((verify, i, not people, -len(found), key), result))
+        selected.append(((verify, i, not people, -points, key), result))
     return [item for _, item in sorted(selected, key=lambda pair: pair[0])]
 
 

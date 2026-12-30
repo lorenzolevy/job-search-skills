@@ -26,6 +26,12 @@ During setup and ongoing job-search conversations, follow [the accomplishments g
 
 For returning users, initialize a missing bank from [the blank template](assets/accomplishments-template.md) and reconcile existing experience notes once. Preserve their profile, tracker and edits. Update one entry per project or distinct result. Keep unverified details separate from supported facts. Corrections supersede older wording. Read relevant entries for each role, application, message and interview. Select the most relevant evidence without double-counting. Never send the bank to an employer.
 
+## Compare the work behind the tools
+
+For every search, including manual research, compare the employer's tasks with the candidate's actual contributions in the profile and bank. Search by responsibilities and related tools as well as exact names. Keep strong matches when the employer allows comparable experience. Distinguish direct evidence, transferable work and requirements to verify. Follow [the matching guide](references/leads.md) for examples and local settings.
+
+When the tool differs, give a concrete sentence the candidate could use to explain the overlap. Keep the original tool and contribution visible. Check mandatory credentials, specific years and production experience separately. Never promote a suggested match to a fact in the bank, profile, résumé or screening answers.
+
 ## Workflows
 
 - **Find a role or referral.** Use [lead discovery](references/leads.md). Give the strongest matches first, with source links, specific fit, tradeoffs, pay when posted and any eligibility questions. Keep exploratory leads separate from completed search activities.
